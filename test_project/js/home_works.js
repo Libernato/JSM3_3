@@ -18,14 +18,78 @@ gmailButton.addEventListener('click', () => {
 const childBlock = document.querySelector('.child_block')
 const parentBlock = document.querySelector('.parent_block')
 
-let blockPos = 0
+const maxRight = parentBlock.clientWidth - childBlock.offsetWidth
+const maxDown = parentBlock.clientHeight - childBlock.offsetHeight
+console.log(maxRight, maxDown)
+
+const speed = 3
+let blockPosRight = 0
+let blockPosBottom = 0
+let direction = 'right'
 
 const moveBlock = () => {
-  if(blockPos < 448) {
-    blockPos++
-    childBlock.style.left = `${blockPos}px`
-    requestAnimationFrame(moveBlock)
+  if (direction === 'right') {
+    blockPosRight += speed
+    if (blockPosRight >= maxRight) {
+      blockPosRight = maxRight
+      direction = 'down'
+    }
+  } else if (direction === 'down') {
+    blockPosBottom += speed
+    if (blockPosBottom >= maxDown) {
+      blockPosBottom = maxDown
+      direction = 'left'
+    }
+  } else if (direction === 'left') {
+    blockPosRight -= speed
+    if (blockPosRight <= 0) {
+      blockPosRight = 0
+      direction = 'up'
+    }
+  } else if (direction === 'up') {
+    blockPosBottom -= speed
+    if (blockPosBottom <= 0) {
+      blockPosBottom = 0
+      direction = 'right'
+    }
   }
+
+  childBlock.style.left = `${blockPosRight}px`
+  childBlock.style.top = `${blockPosBottom}px`
+  requestAnimationFrame(moveBlock)
 }
 
 moveBlock()
+
+
+const seconds = document.querySelector('#seconds')
+const startBtn = document.querySelector('#start')
+const stopBtn = document.querySelector('#stop')
+const resetBtn = document.querySelector('#reset')
+
+let count = 0
+let intervalID = null
+
+const start = () => {
+  if(!intervalID) {
+    intervalID = setInterval(() => {
+    count++
+    seconds.textContent = count
+    }, 1000)
+  }
+}
+
+const stop = () => {
+  clearInterval(intervalID)
+  intervalID = null
+}
+
+const reset = () => {
+  stop()
+  count = 0
+  seconds.textContent = count
+}
+
+startBtn.addEventListener("click", start)
+stopBtn.addEventListener("click", stop)
+resetBtn.addEventListener("click", reset)
