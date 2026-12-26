@@ -93,3 +93,119 @@ const reset = () => {
 startBtn.addEventListener("click", start)
 stopBtn.addEventListener("click", stop)
 resetBtn.addEventListener("click", reset)
+
+
+// Урок 3: Promise, async/await
+
+function delay(value, ms, shouldFail = false) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      shouldFail ? reject(new Error(`Ошибка при обработке: ${value}`)) : resolve(value);
+    }, ms);
+  });
+}
+
+// Задача 1
+
+delay(1, 500)
+  .then((num) => {
+    console.log(num);
+    return delay(num + 1, 500, true)
+  })
+  .then((num) => {
+    console.log(num);
+    return delay(num + 1, 500)
+  })
+  .then((num) => {
+    console.log(num);
+  })
+  .catch((error) => {
+    console.warn(error);
+  })
+  .finally(() =>{
+    console.log("Конец кода");
+  })
+
+// Задача 2
+
+async function runNum() {
+  try {
+    const one = await delay(1, 500);
+    console.log(one);
+    const two = await delay(one + 1, 500, true)
+    console.log(two);
+    const three = await delay(two + 1, 500)
+    console.log(three);
+  } catch(error) {
+    console.warn(error);
+  } finally {
+    console.log("Конец кода");
+  }
+}
+
+runNum()
+
+async function randomArray() {
+  const array = [10, 20, 30, 40]
+  const results = []
+  for(const value of array) {
+    try {
+      const result = await delay(value, 500, Math.random() > 0.7)
+      results.push({value: result, error: null})
+    } catch (error) {
+      results.push({value: null, error: error.message})
+    }
+  }
+  console.log(results);
+}
+
+randomArray()
+
+// Задача 3
+
+async function testDelayAll() {
+  try {
+    const results = await Promise.all([
+      delay("Очень", 500),
+      delay("трудно", 800),
+      delay("легко ваще", 500, true),
+      delay("учиться", 1500)
+    ])
+    console.log(results);
+  } catch(error) {
+    console.warn(error);
+  }
+}
+
+async function testDelaySettled() {
+  try {
+    const results = await Promise.allSettled([
+      delay("Очень", 500),
+      delay("трудно", 800),
+      delay("легко ваще", 500, true),
+      delay("учиться", 1500)
+    ])
+    const succeeded = results.filter((item) => item.status === "fulfilled")
+    const failed = results.filter((item) => item.status === "rejected")
+    console.log("Успешно: ", succeeded);
+    console.log("Ошибка: ", failed);
+  } catch(error) {
+    console.warn(error);
+  }
+}
+
+async function testRace() {
+  try {
+    const result = await Promise.race([
+      delay("полезный", 2000),
+      delay("таймаут", 500, true)
+    ])
+    console.log(result);
+  } catch(error) {
+    console.warn(error);
+  }
+}
+
+testDelayAll()
+testDelaySettled()
+testRace()
